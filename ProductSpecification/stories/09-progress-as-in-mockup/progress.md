@@ -28,7 +28,12 @@ AFK started 2026-12-10 ~21:53 (+06). Branch `features/progress-as-mockup`. Docke
 - [x] selenium weak band updated to &lt;70
 - [x] commit / refactor
 
+## AFK note 2026-12-10 ~22:00
+
+Tier 1 closed (behavior + refactor + push). Queue empty without Docker/Selenium or human merge.
+
 ## Human later
 
 - [ ] Merge `features/progress-as-mockup` → `dev`
 - [ ] Optional `/spec-skeptic 9 spec`
+- [ ] Selenium progress against live stack when Docker is on

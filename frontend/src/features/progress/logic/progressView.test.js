@@ -79,4 +79,17 @@ describe('progressView', () => {
     expect(view.stats.find((stat) => stat.testId === 'prog-weak-n').value).toBe('2')
     expect(weakTopicsOnly(view.topicNodes).map((row) => row.name)).toEqual(['Интегралы'])
   })
+
+  it('marks examiner activity as warn like quiz results', () => {
+    const view = progressView(
+      progressBody({
+        activity: [
+          { at: '2024-05-06T07:08:09Z', kind: 'examiner', title: 'Экзаменатор: Algebra' },
+          { at: '2024-05-05T07:08:09Z', kind: 'chat', title: 'Сообщение в чате' },
+        ],
+      }),
+    )
+    expect(view.activity[0].warn).toBe(true)
+    expect(view.activity[1].warn).toBe(false)
+  })
 })

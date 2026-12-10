@@ -75,7 +75,7 @@ export function progressView(body, selectedMaterialId = null) {
       kind: item.kind,
       at: item.at,
       meta: formatActivityWhen(item.at),
-      warn: item.kind === 'quiz',
+      warn: item.kind === 'quiz' || item.kind === 'examiner',
     })),
     materialChips: materialChips(body.materials, selectedMaterialId),
   }
