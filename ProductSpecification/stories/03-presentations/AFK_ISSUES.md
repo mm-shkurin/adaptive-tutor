@@ -6,6 +6,8 @@ User said «story 3 викторины» — treated as **story 3 Presentations*
 
 Questions are **not** asked in chat. Defaults below are in force until a human overrides.
 
+**Human confirmed D1–D5** 2026-12-10 («д1 д5 да»); merge to `dev` authorized.
+
 ---
 
 ## AFK defaults (interview gaps)

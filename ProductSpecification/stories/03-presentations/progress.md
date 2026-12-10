@@ -74,6 +74,6 @@ Default strip: `/backend-delivery` (no per-layer red/green). Spec-skeptic / merg
 
 ## Human later
 
-- [ ] Override or confirm AFK defaults D1–D5
+- [x] Override or confirm AFK defaults D1–D5 — human confirmed 2026-12-10 («д1 д5 да»)
 - [ ] `/spec-skeptic 3 spec` if desired
-- [ ] Merge `features/presentations` → `dev`
+- [x] Merge `features/presentations` → `dev` — 2026-12-10
