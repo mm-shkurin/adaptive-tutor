@@ -20,3 +20,15 @@ And its mastery is 67
 Given two chat sends the same local day and a quiz finish another day  
 When they GET `/api/v1/progress`  
 Then `sessions_this_week` is 2 (not 3)
+
+### 1.4 Guest cannot read progress — Tier 1
+
+Given no session  
+When GET `/api/v1/progress`  
+Then status is 404 and body is `progress_not_found`
+
+### 1.5 Incomplete examiner series omits Экзаменатор — Tier 1
+
+Given a chat with fewer than 3 examiner grades  
+When GET `/api/v1/progress`  
+Then no topic named `Экзаменатор` is present
