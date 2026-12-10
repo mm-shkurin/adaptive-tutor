@@ -29,14 +29,14 @@ Questions are **not** asked in chat. Park here; keep shipping unblocked work.
 
 | # | Item | Notes |
 |---|------|-------|
-| D1 | Live OCR / Tesseract | Still FakeOcr |
-| D2 | HttpFormulaAssist | Still Noop |
+| D1 | Live OCR / Tesseract | **Done** — `TesseractOcr` in Docker image |
+| D2 | HttpFormulaAssist | **Done** — `HttpFormulaAssist` → FREE_LLM_CHAT_URL |
 | D3 | Merge → `dev` | Human |
 | D4 | Confirm D1–D5 | Human |
 | D5 | Formal `/hazard-scan` `/tiering` `/spec-skeptic` | Optional |
 | D6 | Headless gallery file upload | Flaky; UI 1.4 uses API seed |
 | D7 | Front line-limit leftovers outside story 3 | `useChatScreen`, `quizView`, `useQuizzesScreen`, `chat.css`, `quiz.css` — not this branch’s story |
-| D8 | Live OCR / FormulaAssist | Still FakeOcr + Noop |
+| D8 | Live OCR / FormulaAssist | **Done** — live poke 2026-12-10 read `MATRIX…` on `:8010` |
 
 ## Session log
 

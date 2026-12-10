@@ -61,6 +61,8 @@ Default strip: `/backend-delivery` (no per-layer red/green). Spec-skeptic / merg
 - [x] Selenium UI 2.1 ready text not photo; UI 3.2 weak band; UI 3.3 topic quiz/chat
 - [x] Split oversized FE: `useDocumentsScreen` / presentation hooks / bodyGuards / documents+progress CSS
 - [x] Vitest: gallery one-slide presentation body guard (UI 1.2 contract)
+- [x] Live OCR + FormulaAssist in prod: `TesseractOcr` + `HttpFormulaAssist` (eng+rus in Docker; FREE_LLM_CHAT_URL)
+- [x] Live poke 2026-12-10: rebuild `adaptive-tutor-backend:local`, image slide index returns OCR text (not FakeOcr `"indexed text"`)
 
 ## Integration seam (chat slide citation)
 

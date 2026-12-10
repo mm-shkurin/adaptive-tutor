@@ -125,13 +125,14 @@ def production_context(settings: Settings) -> AppContext:
             intake,
             pieces,
             presentations,
-            _noop_ocr(),
+            _live_ocr(),
             ClamavVirusCheck(settings.clamav_host, settings.clamav_port),
             clock,
             quizzes,
             chats,
             files,
             reader,
+            formulas=_live_formulas(settings),
         ),
     )
 
@@ -156,7 +157,21 @@ class _WallClock:
         return datetime.now(timezone.utc)
 
 
-def _noop_ocr():
-    from usecase.tests.fake.presentation.fake_ocr import FakeOcr
+def _live_ocr():
+    from adapters.presentation.tesseract_ocr import TesseractOcr
 
-    return FakeOcr()
+    return TesseractOcr(
+        languages=os.environ.get("TESSERACT_LANGS", "eng+rus"),
+        timeout=float(os.environ.get("OCR_TIMEOUT_SECONDS", "30")),
+    )
+
+
+def _live_formulas(settings: Settings):
+    from adapters.presentation.http_formula_assist import HttpFormulaAssist
+
+    return HttpFormulaAssist(
+        settings.free_llm_chat_url,
+        settings.free_llm_api_key,
+        model=os.environ.get("FORMULA_ASSIST_MODEL", "auto"),
+        timeout=float(os.environ.get("CHAT_LATENCY_SECONDS", "30")),
+    )

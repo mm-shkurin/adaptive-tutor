@@ -2,7 +2,7 @@
 
 ## Active
 
-- **Task 3 — Chat language and narrow layout.** Russian replies, viewport-owned scroll, left/right drawers on narrow. Folder: `3-bug-chat-language-and-narrow-layout`. Run via `/delivery-loop afk` or `/continue task 3`. Merge to `dev` stays human after push.
+- (empty — Task 3 chat language/narrow layout already landed on `features/chat` / `dev`)
 
 ## From story 2 — PDF-документы
 

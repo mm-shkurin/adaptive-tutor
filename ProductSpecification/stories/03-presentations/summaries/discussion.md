@@ -87,3 +87,21 @@
 **Mistake:** Located progress topics with `[data-testid^='prog-topic-']` and clicked the first match whose `.text` contained the topic name.
 **Why wrong:** `prog-topic-nodes` is a parent whose text includes every child label, so the click hit the card, not the `button[data-testid^='prog-topic-']` row; `topic-quiz` never appeared.
 **Correct location/approach:** Restrict to `button[data-testid^='prog-topic-']` (and exclude `prog-weak-mastery-*` when counting weak rows).
+
+## Live OCR + FormulaAssist (2026-11-26)
+
+**Decision:** Production wires `TesseractOcr` (Docker `tesseract-ocr` eng+rus) and `HttpFormulaAssist` on `FREE_LLM_CHAT_URL` (vision then text fallback); tests stay on fakes.
+**Why:** User asked to unpark P3/P4 so poke indexes real slide text and weak OCR can enrich formulas.
+**Where applied:** `adapters/presentation/tesseract_ocr.py`, `http_formula_assist.py`, `application/context_build.py`, `infra/docker/backend.Dockerfile`
+
+## Live OCR poke verified (2026-12-10)
+
+**Surprise:** WIP adapters existed on disk but HEAD still wired `FakeOcr` / `NoopFormulaAssist`, so every live index stored `"indexed text"`.
+**Impact:** Commit + `docker compose up -d --build backend` required before poke; verified create → `images` upload → index returns OCR text containing `MATRIX`.
+**Where:** `backend/scripts/presentation_ocr_api_smoke.py`
+
+## Live OCR + FormulaAssist (2026-11-26)
+
+**Mistake:** Bulk-rewriting OneDrive `ReparsePoint` `.py` files via PowerShell `Get-Content`/`WriteAllText` to unblock Docker COPY.
+**Why wrong:** Files were cloud placeholders; rewrite without preserving UTF-8 corrupted Russian strings (and em dashes) across unrelated modules.
+**Correct location/approach:** Hydrate only the missing path Docker complains about (or pin Always keep on device); restore accidental diffs with `git checkout --` before commit.

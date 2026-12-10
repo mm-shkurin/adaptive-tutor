@@ -28,17 +28,17 @@ Progress screen («Ваш прогресс») is **in story 3**. Remove story 8 
 |---|------|-------|
 | P1 | Dirty WIP stashed from `features/quizzes` as `afk-wip-quizzes-before-story3` | Restore on quizzes branch only if still needed; origin/dev already has quiz harden tip. |
 | P2 | Spec-skeptic `block` / second `revise` | Fold safe findings; leave remainder here — do not wait in AFK. |
-| P3 | Live OCR / Tesseract / real camera | Tests use fakes; **production still wires `FakeOcr`** until live Tesseract lands — human poke for real OCR. |
+| P3 | Live OCR / Tesseract / real camera | **Done** — prod wires `TesseractOcr` (Docker `tesseract-ocr` eng+rus). Camera still a file input. |
 | P7 | Postgres presentation store | Migration `0014_presentation_store_support` + `PostgresPresentationStore` wired in `context_build.py`; requires `alembic upgrade head` before presentations persist in prod. |
 | P8 | Progress chat sessions in Postgres | **Done 2026-11-26** — `chat_lines.created_at` (migration `0018`) + `PostgresChatStore.person_send_times`. Run `alembic upgrade head` before poke. |
-| P4 | Formula LLM live HTTP | Path + FakeAssist tests land 2026-11-26; prod still `NoopFormulaAssist` — wire FREE_LLM_CHAT_URL enricher + prompt quality poke. |
+| P4 | Formula LLM live HTTP | **Done** — prod wires `HttpFormulaAssist` → `FREE_LLM_CHAT_URL` (vision then text fallback). Quality poke still useful. |
 | P5 | Mockups HTML screenshots / align-design | Frontend strip; after api-spec exists. |
 | P6 | Merging `features/presentations` → `dev` | Human order; AFK only `git push -u origin HEAD`. |
 | P9 | PDF-page slides index without PyMuPDF text yet | Add path stores metadata; index/OCR may leave those slides empty until text extract lands. |
 | P10 | PPTX/DOCX import | **Done this AFK** — `PythonOfficeParser`, multipart `file`, virus gate, 40-slide cap, editor picker; tests use `FakeOfficeParser`. |
 | P11 | Formal hazard-scan + tiering-agent + spec-skeptic | Parked; Notes fold + provisional Tier markers only. |
 | P12 | Selenium for presentations / progress | Not run this AFK. |
-| P13 | Live OCR (Tesseract) in production | Still FakeOcr in context_build. |
+| P13 | Live OCR (Tesseract) in production | Closed by P3. |
 | P14 | Postgres chat `person_send_times` empty | Closed by P8 / `0018`. |
 | P15 | Run `alembic upgrade head` (0013–0018) | Required before poke against local/prod DB. |
 
