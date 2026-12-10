@@ -42,7 +42,7 @@ class TestTopicActionsOpenQuizAndChat(AbstractUiTest):
         driver.get(f"{quiz_screen.app_url}/progress")
         wait = WebDriverWait(driver, 20)
         wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, "[data-testid='progress']"))
-        _click_topic_named(wait, driver, "Matrices")
+        _click_graph_node_named(wait, driver, "Matrices")
         wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, "[data-testid='topic-quiz']"))
         driver.find_element(By.CSS_SELECTOR, "[data-testid='topic-quiz']").click()
         wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, "[data-testid='quiz-create']"))
@@ -62,6 +62,22 @@ class TestTopicActionsOpenQuizAndChat(AbstractUiTest):
             lambda d: d.find_elements(By.CSS_SELECTOR, "[data-testid='chat-bound-document']")
         )
         assert bound
+
+
+def _click_graph_node_named(wait, driver, name: str) -> None:
+    node = wait.until(
+        lambda d: next(
+            (
+                element
+                for element in d.find_elements(
+                    By.CSS_SELECTOR, "[data-testid^='prog-graph-node-']"
+                )
+                if element.is_displayed() and name in element.text
+            ),
+            False,
+        )
+    )
+    node.click()
 
 
 def _click_topic_named(wait, driver, name: str) -> None:

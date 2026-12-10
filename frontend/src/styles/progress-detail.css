@@ -72,6 +72,14 @@
   stroke-width: 2;
 }
 
+.kg-node {
+  cursor: pointer;
+}
+
+.kg-node.is-selected circle {
+  stroke-width: 3;
+}
+
 .kg-label {
   fill: var(--text);
   font-size: 11px;

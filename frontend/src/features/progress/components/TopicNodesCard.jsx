@@ -18,7 +18,12 @@ export function TopicNodesCard({ nodes, selectedTopicId, onSelectTopic, onQuiz, 
         <p className="prog-empty">Пока нет тем по выбранным материалам.</p>
       ) : (
         <>
-          <KnowledgeGraphSvg placed={placed} edges={edges} />
+          <KnowledgeGraphSvg
+            placed={placed}
+            edges={edges}
+            selectedTopicId={selectedTopicId}
+            onSelectTopic={onSelectTopic}
+          />
           <ul className="prog-node-list">
             {nodes.map((node) => (
               <li key={node.id}>

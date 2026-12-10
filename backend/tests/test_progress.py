@@ -164,6 +164,48 @@ def test_ordinary_chat_does_not_change_mastery():
     assert after["weak_topic_count"] == before["weak_topic_count"]
 
 
+def test_incomplete_series_leaves_prior_examiner_untouched():
+    bundle = build()
+    token, owner = ada(bundle)
+    document = ready_pdf(bundle, owner, "keep.pdf")
+    finished = create_chat(bundle, token, document.id)
+    assert finished.status_code == 201
+    finish_examiner(bundle, token, finished.json()["id"], ("c1", "c1", "c2"), "keep")
+    assert next(
+        row["mastery"]
+        for row in read(bundle, token).json()["topics"]
+        if row["name"] == "Экзаменатор"
+    ) == 67
+    incomplete = create_chat(bundle, token, document.id)
+    assert incomplete.status_code == 201
+    started = examiner_start(bundle, token, incomplete.json()["id"], "keep-half-start")
+    assert started.status_code == 200
+    graded = examiner_grade(bundle, token, incomplete.json()["id"], "c1", "keep-half-grade")
+    assert graded.status_code == 200
+    body = read(bundle, token).json()
+    examiners = [row for row in body["topics"] if row["name"] == "Экзаменатор"]
+    assert len(examiners) == 1
+    assert examiners[0]["mastery"] == 67
+    assert sum(1 for row in body["activity"] if row["kind"] == "examiner") == 1
+
+
+def test_own_material_filter_scopes_topics():
+    bundle = build()
+    token, owner = ada(bundle)
+    left = ready_pdf(bundle, owner, "left.pdf")
+    right = ready_pdf(bundle, owner, "right.pdf")
+    finish_named(bundle, token, left.id, "Left topic", 5, 4)
+    finish_named(bundle, token, right.id, "Right topic", 5, 2)
+    scoped = read(bundle, token, left.id).json()
+    names = {row["name"] for row in scoped["topics"]}
+    assert names == {"Left topic"}
+    assert scoped["weak_topic_count"] == 0
+    assert scoped["quizzes_finished"] == 1
+    assert {row["name"] for row in scoped["weak_topics"]} == set()
+    all_materials = read(bundle, token).json()
+    assert len(all_materials["topics"]) == 2
+
+
 def test_progress_sessions_count_distinct_days():
     bundle = build()
     token, owner = ada(bundle)

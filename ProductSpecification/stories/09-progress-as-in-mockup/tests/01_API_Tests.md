@@ -52,3 +52,17 @@ Then both topic names appear
 Given topics from a finished quiz  
 When the person sends ordinary professor chat messages  
 Then topics and average_mastery are unchanged
+
+### 1.9 Incomplete series keeps prior Экзаменатор — Tier 1
+
+Given a finished examiner series then a new incomplete series on the same material  
+When GET `/api/v1/progress`  
+Then the prior `Экзаменатор` mastery is unchanged  
+And activity still has exactly one examiner item
+
+### 1.10 Own material filter scopes topics — Tier 1
+
+Given finished quizzes on two owned materials  
+When GET `/api/v1/progress?material=<left>`  
+Then only the left material's topics appear  
+And `quizzes_finished` is 1
