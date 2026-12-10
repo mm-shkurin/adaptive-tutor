@@ -17,7 +17,7 @@ AFK started 2026-12-10 ~21:53 (+06). Branch `features/progress-as-mockup`. Docke
 - [x] examiner series → topic «Экзаменатор» on progress
 - [x] sessions still ≤7 / distinct days (existing test stays green)
 - [x] commit behavior + this progress
-- [ ] refactor if needed
+- [x] refactor — extract graph layout/SVG; domain unit tests for weak/examiner
 
 ## Tier 1 — Frontend
 
@@ -26,7 +26,7 @@ AFK started 2026-12-10 ~21:53 (+06). Branch `features/progress-as-mockup`. Docke
 - [x] lead copy closer to mockup
 - [x] vitest for weak &lt;70 + graph smoke
 - [x] selenium weak band updated to &lt;70
-- [ ] commit / refactor
+- [x] commit / refactor
 
 ## Human later
 

@@ -8,7 +8,7 @@
 
 | # | Story | Spec | Back | Intg | Front | Sec | Load | Infra | Tests | % |
 |---|-------|------|------|------|-------|-----|------|-------|-------|---|
-| 9 | Прогресс как в мокапе | 🔧 | 🔧 | · | · | · | · | · |  |  |
+| 9 | Прогресс как в мокапе | ✅ | ✅/· | · | ✅/· | · | · | · | pytest · vitest | Tier 1 landed; merge human |
 
 Ветка: `features/progress-as-mockup`. Интервью 2026-12-10.
 
