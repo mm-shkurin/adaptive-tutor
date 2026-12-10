@@ -13,3 +13,6 @@ class QuizChatActivity:
 
     async def chat_person_sends(self, owner_id: UUID):
         return await self.chats.person_send_times(owner_id)
+
+    async def examiner_finishes(self, owner_id: UUID):
+        return await self.chats.examiner_topic_finishes(owner_id)

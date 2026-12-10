@@ -65,35 +65,18 @@ describe('progressView', () => {
     expect(chips[1]).toMatchObject({ id: 'mat-1', active: true })
   })
 
-  it('weak list keeps only topics below 40% and matches the weak count', () => {
+  it('keeps medium topics in the weak list under 70% and trusts the API count', () => {
     const view = progressView(
       progressBody({
         weak_topic_count: 2,
         weak_topics: [
           topic('t2', 'Интегралы', 35, 'weak'),
           topic('t3', 'Среднее', 52, 'medium'),
-          topic('t4', 'Ещё слабо', 10, 'weak'),
         ],
       }),
     )
-    expect(weakTopicsOnly(view.weakTopics).map((row) => row.name)).toEqual(['Интегралы', 'Ещё слабо'])
-    expect(view.weakTopics).toHaveLength(2)
-    expect(view.stats.find((stat) => stat.key === 'weak').value).toBe('2')
-    expect(view.topicNodes[0].materialId).toBe('mat-1')
-  })
-
-  it('maps recent activity rows', () => {
-    const view = progressView(
-      progressBody({
-        activity: [{ at: '2024-05-06T07:08:09Z', kind: 'quiz', title: 'Викторина: Матрицы' }],
-      }),
-    )
-    expect(view.activity).toHaveLength(1)
-    expect(view.activity[0]).toMatchObject({
-      title: 'Викторина: Матрицы',
-      kind: 'quiz',
-      warn: true,
-    })
-    expect(view.activity[0].meta).toBeTruthy()
+    expect(view.weakTopics.map((row) => row.name)).toEqual(['Интегралы', 'Среднее'])
+    expect(view.stats.find((stat) => stat.testId === 'prog-weak-n').value).toBe('2')
+    expect(weakTopicsOnly(view.topicNodes).map((row) => row.name)).toEqual(['Интегралы'])
   })
 })

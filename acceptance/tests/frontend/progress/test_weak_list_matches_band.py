@@ -34,13 +34,13 @@ def _finish_topic(quiz_browser, document_id, topic, count, correct):
 class TestWeakListMatchesBand(AbstractUiTest):
     """UI 3.2: Weak list matches the weak count band
 
-    Given topics below and above 40%
+    Given topics below and above 70%
     When the person opens Progress
-    Then the weak list only includes topics below 40%
+    Then the weak list includes topics below 70% (weak + medium)
     And the weak count equals that list length
     """
 
-    def test_should_list_only_topics_under_forty(self, quiz_browser, quiz_screen):
+    def test_should_list_topics_under_seventy(self, quiz_browser, quiz_screen):
         quiz_browser.given_a_signed_in_person_with_two_ready_pdfs()
         first = quiz_browser.signed_in.ready_document.body["id"]
         listed = quiz_browser.signed_in.documents.list_documents(
@@ -60,7 +60,7 @@ class TestWeakListMatchesBand(AbstractUiTest):
         wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, "[data-testid='progress']"))
         wait.until(
             lambda d: d.find_element(By.CSS_SELECTOR, "[data-testid='prog-weak-n']").text
-            == "1"
+            == "2"
         )
         weak_rows = [
             element
@@ -70,14 +70,15 @@ class TestWeakListMatchesBand(AbstractUiTest):
             if element.is_displayed()
             and _is_weak_topic_row(element.get_attribute("data-testid"))
         ]
-        assert len(weak_rows) == 1
-        assert "weak topic" in weak_rows[0].text
-        assert "mid topic" not in weak_rows[0].text
-        assert "strong topic" not in weak_rows[0].text
+        assert len(weak_rows) == 2
+        weak_text = " ".join(row.text for row in weak_rows)
+        assert "weak topic" in weak_text
+        assert "mid topic" in weak_text
+        assert "strong topic" not in weak_text
         names = " ".join(
             node.text
             for node in quiz_screen.driver.find_elements(
-                By.CSS_SELECTOR, "button[data-testid^='prog-topic-']"
+                By.CSS_SELECTOR, "[data-testid^='prog-topic-']"
             )
             if node.is_displayed()
         )

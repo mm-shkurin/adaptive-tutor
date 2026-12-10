@@ -10,6 +10,7 @@ from adapters.persistence.tables import ChatLineRow, ChatRow, DocumentRow
 from adapters.storage.chat_store_attempts import ChatStoreAttempts
 from domain.chat.chat import Chat
 from domain.document.document import DELETED_SOURCE_NAME
+from domain.presentation.progress_math import TopicFinish, examiner_topic_finish
 from usecase.chat.errors import ChatNotFound, StoreUnavailable
 
 
@@ -135,6 +136,16 @@ class PostgresChatStore(ChatStoreAttempts):
             return tuple(rows)
 
         return await self._run(work)
+
+    async def examiner_topic_finishes(self, owner_id: UUID) -> tuple[TopicFinish, ...]:
+        chats = await self.list_for(owner_id)
+        finishes: list[TopicFinish] = []
+        for chat in chats:
+            finished_at = self._now()
+            finish = examiner_topic_finish(chat, finished_at)
+            if finish is not None:
+                finishes.append(finish)
+        return tuple(finishes)
 
     async def _run(self, work):
         try:

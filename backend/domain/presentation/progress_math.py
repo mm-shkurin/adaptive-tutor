@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from uuid import UUID
 
+from domain.chat.chat import EXAMINER_SERIES
 from domain.quiz.attempt import Score
 
 
@@ -56,8 +57,12 @@ def average_mastery(topics: tuple[TopicFinish, ...]) -> int:
     return round(sum(topic.mastery for topic in topics) / len(topics))
 
 
+WEAK_MASTERY_BELOW = 70
+EXAMINER_TOPIC = "Экзаменатор"
+
+
 def weak_topics(topics: tuple[TopicFinish, ...]) -> tuple[TopicFinish, ...]:
-    return tuple(topic for topic in topics if topic.mastery < 40)
+    return tuple(topic for topic in topics if topic.mastery < WEAK_MASTERY_BELOW)
 
 
 def local_day(moment: datetime) -> date:
@@ -83,3 +88,20 @@ def topic_node(topic: TopicFinish) -> dict:
         "material_id": str(topic.material_id),
         "band": mastery_band(topic.mastery),
     }
+
+
+def examiner_topic_finish(chat, finished_at: datetime) -> TopicFinish | None:
+    grades = tuple(
+        line for line in chat.lines if line.role == "tutor" and line.kind == "grade"
+    )
+    if len(grades) < EXAMINER_SERIES:
+        return None
+    series = grades[:EXAMINER_SERIES]
+    correct = sum(1 for grade in series if grade.correct)
+    return TopicFinish(
+        chat.document_id,
+        chat.document_name,
+        EXAMINER_TOPIC,
+        mastery_percent(Score(correct, EXAMINER_SERIES)),
+        finished_at,
+    )

@@ -3,6 +3,7 @@ from typing import Protocol
 from uuid import UUID
 
 from domain.document.document import Document
+from domain.presentation.progress_math import TopicFinish
 from domain.quiz.quiz import Quiz
 
 
@@ -16,3 +17,5 @@ class OwnerActivity(Protocol):
     async def quiz_finishes(self, owner_id: UUID) -> tuple[tuple[Quiz, datetime], ...]: ...
 
     async def chat_person_sends(self, owner_id: UUID) -> tuple[datetime, ...]: ...
+
+    async def examiner_finishes(self, owner_id: UUID) -> tuple[TopicFinish, ...]: ...

@@ -57,12 +57,48 @@ def test_progress_weak_topics_and_count():
     finish_named(bundle, token, mid.id, "mid topic", 8, 4)
     finish_named(bundle, token, high.id, "strong topic", 5, 4)
     body = read(bundle, token).json()
-    assert body["weak_topic_count"] == 1
-    assert len(body["weak_topics"]) == 1
-    assert body["weak_topics"][0]["name"] == "weak topic"
-    assert body["weak_topics"][0]["mastery"] == 25
+    assert body["weak_topic_count"] == 2
+    assert len(body["weak_topics"]) == 2
+    names = {row["name"] for row in body["weak_topics"]}
+    assert names == {"weak topic", "mid topic"}
+    assert {row["mastery"] for row in body["weak_topics"]} == {25, 50}
     assert len(body["topics"]) == 3
     assert "edges" not in body
+
+
+def _examiner_start(bundle, token, chat_id, key):
+    bundle.tutor.script("Вопрос экзаменатора")
+    return bundle.client.post(
+        f"/api/v1/chats/{chat_id}/messages",
+        headers={**bearer(token), "Idempotency-Key": key},
+        json={"mode": "examiner", "model": "auto"},
+    )
+
+
+def _examiner_grade(bundle, token, chat_id, choice_id, key):
+    return bundle.client.post(
+        f"/api/v1/chats/{chat_id}/messages",
+        headers={**bearer(token), "Idempotency-Key": key},
+        json={"choice_id": choice_id, "mode": "examiner", "model": "auto"},
+    )
+
+
+def test_examiner_series_feeds_progress_topic():
+    bundle = build()
+    token, owner = ada(bundle)
+    document = ready_pdf(bundle, owner, "exam.pdf")
+    chat_id = open_chat(bundle, token, str(document.id)).json()["id"]
+    choices = ("c1", "c1", "c2")
+    for index, choice in enumerate(choices):
+        started = _examiner_start(bundle, token, chat_id, f"ex-start-{index}")
+        assert started.status_code == 200
+        graded = _examiner_grade(bundle, token, chat_id, choice, f"ex-grade-{index}")
+        assert graded.status_code == 200
+    body = read(bundle, token).json()
+    examiner = next(row for row in body["topics"] if row["name"] == "Экзаменатор")
+    assert examiner["mastery"] == 67
+    assert examiner["material_id"] == str(document.id)
+    assert any(row["name"] == "Экзаменатор" for row in body["weak_topics"])
 
 
 def test_progress_sessions_count_distinct_days():

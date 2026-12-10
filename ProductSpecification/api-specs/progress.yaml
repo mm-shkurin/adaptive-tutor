@@ -3,7 +3,8 @@ info:
   title: Progress of the signed-in person
   version: 1.0.0
   description: |
-    Экран «Ваш прогресс». Узлы тем без рёбер. Weak = mastery &lt; 40%.
+    Экран «Ваш прогресс». Узлы тем; рёбра графа декоративные на FE (поле edges не требуется).
+    Weak = mastery &lt; 70 (слабо + средне). Тема «Экзаменатор» появляется после серии из 3 оценок.
     Сессия за неделю — отдельный активный день (чат-сообщение или завершённая викторина).
 
 paths:
@@ -59,7 +60,7 @@ components:
         weak_topic_count:
           type: integer
           minimum: 0
-          description: Число тем с mastery &lt; 40.
+          description: Число тем с mastery &lt; 70 (слабо и средне).
         sessions_this_week:
           type: integer
           minimum: 0
@@ -74,7 +75,7 @@ components:
         weak_topics:
           type: array
           items: { $ref: '#/components/schemas/TopicNode' }
-          description: Только mastery &lt; 40.
+          description: Mastery &lt; 70 (слабо и средне); длина совпадает с weak_topic_count.
         activity:
           type: array
           maxItems: 50

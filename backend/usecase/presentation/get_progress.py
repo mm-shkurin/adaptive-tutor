@@ -20,4 +20,7 @@ class GetProgress:
         chips = await self.materials.chips(owner_id)
         finishes = await self.activity.quiz_finishes(owner_id)
         sends = await self.activity.chat_person_sends(owner_id)
-        return build_progress(chips, finishes, sends, material, self.clock.now())
+        examiner = await self.activity.examiner_finishes(owner_id)
+        return build_progress(
+            chips, finishes, sends, material, self.clock.now(), examiner
+        )

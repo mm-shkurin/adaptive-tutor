@@ -6,7 +6,7 @@ AdaptiveTutor учит по загруженным лекциям: индекс�
 
 ## Where to resume
 
-1. `ProductSpecification/stories.md` — **1, 2, 3, 4, 7 Done** (story 8 absorbed into 3). Story 3 merged `features/presentations`→`dev` 2026-12-10; D1–D5 confirmed. Live OCR (`TesseractOcr` + Docker eng/rus) and `HttpFormulaAssist` on prod path. Optional leftover: `/spec-skeptic 3 spec`.
+1. `ProductSpecification/stories.md` — **In Progress: 9 Прогресс как в мокапе** on `features/progress-as-mockup` (weak &lt;70, decorative graph edges, examiner→«Экзаменатор»). 1–4, 7 Done (8 absorbed→3). Docker may be off for AFK; no live poke required for Tier 1.
 2. Режим доставки по умолчанию: `/delivery-loop` → `/backend-delivery` или `/frontend-delivery` (код → тесты из test-spec → refactor). Полный red/green `/continue` — только по явной просьбе.
 3. История 2 закрыта: PDF intake/index, куски в Postgres, live embeddings через TEI (`infra` service `embeddings`, `all-MiniLM-L6-v2`, dim 384, `--auto-truncate`). `FREE_LLM_API_URL=http://embeddings:80/v1`. Freellmapi не для embed.
 4. История 4+7 на `dev`: Live `HttpTutor` + `FREE_LLM_CHAT_URL`; викторины list/create/take/result. Ручной poke/demo ещё полезен.

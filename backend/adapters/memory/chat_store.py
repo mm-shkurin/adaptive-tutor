@@ -3,6 +3,7 @@ from datetime import datetime
 from uuid import UUID
 
 from domain.chat.chat import Chat
+from domain.presentation.progress_math import TopicFinish, examiner_topic_finish
 from usecase.chat.errors import ChatNotFound, StoreUnavailable
 from usecase.chat.send_message import Attempt
 
@@ -14,6 +15,7 @@ class MemoryChatStore:
         self.live = 0
         self._rows: list[tuple[UUID, Chat, datetime]] = []
         self._person_sends: list[tuple[UUID, datetime]] = []
+        self._examiner_finishes: list[tuple[UUID, TopicFinish]] = []
         self._attempts: dict[tuple[UUID, UUID, str], Attempt] = {}
         self._write_lock = asyncio.Lock()
         self._attempt_locks: dict[tuple[UUID, str], asyncio.Lock] = {}
@@ -120,7 +122,9 @@ class MemoryChatStore:
                     raise ChatNotFound()
                 if attempt.persist and attempt.lines:
                     self._record_person_sends(owner_id, attempt.lines)
-                    await self._save_unlocked(owner_id, current.with_appended(attempt.lines))
+                    updated = current.with_appended(attempt.lines)
+                    self._record_examiner_finish(owner_id, current, updated)
+                    await self._save_unlocked(owner_id, updated)
                 self._attempts[(owner_id, chat_id, attempt_key)] = attempt
                 return attempt
 
@@ -132,12 +136,29 @@ class MemoryChatStore:
 
         return await self._guard(action)
 
+    async def examiner_topic_finishes(self, owner_id: UUID) -> tuple[TopicFinish, ...]:
+        async def action():
+            return tuple(
+                finish for owner, finish in self._examiner_finishes if owner == owner_id
+            )
+
+        return await self._guard(action)
+
     def _record_person_sends(self, owner_id: UUID, lines) -> None:
         if self._clock is None:
             return
         for line in lines:
             if line.role == "person":
                 self._person_sends.append((owner_id, self._clock.now()))
+
+    def _record_examiner_finish(self, owner_id: UUID, before: Chat, after: Chat) -> None:
+        if self._clock is None:
+            return
+        if before.examiner_series_stopped() or not after.examiner_series_stopped():
+            return
+        finish = examiner_topic_finish(after, self._clock.now())
+        if finish is not None:
+            self._examiner_finishes.append((owner_id, finish))
 
     async def _save_unlocked(self, owner_id: UUID, chat: Chat) -> None:
         for index, (owner, stored, created) in enumerate(self._rows):

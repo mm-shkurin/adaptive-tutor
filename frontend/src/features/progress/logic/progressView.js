@@ -9,7 +9,7 @@ export function bandDotClass(band) {
   return 'prog-band-weak'
 }
 
-const WEAK_MASTERY_BELOW = 40
+const WEAK_MASTERY_BELOW = 70
 
 function topicRow(topic) {
   return {
@@ -36,7 +36,7 @@ export function weakTopicsOnly(topics) {
 }
 
 export function progressView(body, selectedMaterialId = null) {
-  const weakTopics = weakTopicsOnly(body.weak_topics.map(topicRow)).map((topic) => ({
+  const weakTopics = body.weak_topics.map(topicRow).map((topic) => ({
     ...topic,
     barWidth: `${Math.round(topic.mastery)}%`,
   }))
@@ -51,7 +51,7 @@ export function progressView(body, selectedMaterialId = null) {
       {
         key: 'weak',
         testId: 'prog-weak-n',
-        value: String(weakTopics.length),
+        value: String(body.weak_topic_count),
         label: 'Слабые темы',
       },
       {

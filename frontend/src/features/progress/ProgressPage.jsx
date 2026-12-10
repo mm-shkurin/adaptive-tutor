@@ -28,7 +28,7 @@ export function ProgressPage() {
         <div>
           <h1>Ваш прогресс</h1>
           <p className="progress-lead">
-            Ответы из чата и викторин собраны в карту тем по вашим материалам
+            Knowledge Tracer собирает ответы из чата и викторин в карту тем
           </p>
         </div>
       </div>
