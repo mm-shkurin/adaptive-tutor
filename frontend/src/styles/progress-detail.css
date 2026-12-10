@@ -123,6 +123,10 @@
   color: var(--warn);
 }
 
+.weak-score.mid {
+  color: #c9852a;
+}
+
 .weak-bar {
   grid-column: 1 / -1;
   height: 6px;
@@ -136,6 +140,10 @@
   height: 100%;
   border-radius: 999px;
   background: var(--warn);
+}
+
+.weak-bar.mid > span {
+  background: #d4a24a;
 }
 
 .activity-list {

@@ -1,3 +1,8 @@
+function scoreClass(band) {
+  if (band === 'medium') return 'mid'
+  return 'bad'
+}
+
 export function WeakTopicsCard({ topics }) {
   return (
     <div className="prog-card" data-testid="prog-weak-list">
@@ -8,16 +13,19 @@ export function WeakTopicsCard({ topics }) {
         </div>
       </div>
       {topics.length === 0 ? (
-        <p className="prog-empty">Нет тем ниже 40%.</p>
+        <p className="prog-empty">Нет тем ниже 70%.</p>
       ) : (
         <div>
           {topics.map((topic) => (
             <div key={topic.id} className="weak-row" data-testid={`prog-weak-${topic.id}`}>
               <span className="weak-name">{topic.name}</span>
-              <span className="weak-score bad" data-testid={`prog-weak-mastery-${topic.id}`}>
+              <span
+                className={`weak-score ${scoreClass(topic.band)}`}
+                data-testid={`prog-weak-mastery-${topic.id}`}
+              >
                 {topic.masteryLabel}
               </span>
-              <div className="weak-bar">
+              <div className={`weak-bar ${scoreClass(topic.band)}`}>
                 <span style={{ width: topic.barWidth }} />
               </div>
             </div>

@@ -27,10 +27,11 @@ AFK started 2026-12-10 ~21:53 (+06). Branch `features/progress-as-mockup`. Docke
 - [x] vitest for weak &lt;70 + graph smoke
 - [x] selenium weak band updated to &lt;70
 - [x] commit / refactor
+- [x] weak list band colors (mid vs bad) + empty copy &lt;70%
 
 ## AFK note 2026-12-10 ~22:00
 
-Tier 1 closed (behavior + refactor + push). Queue empty without Docker/Selenium or human merge.
+Tier 1 closed; merged to `dev`; skeptic fold landed.
 
 ## Human later
 
