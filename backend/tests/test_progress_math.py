@@ -7,6 +7,7 @@ from domain.presentation.progress_math import (
     EXAMINER_TOPIC,
     TopicFinish,
     examiner_topic_finish,
+    pick_latest_topics,
     weak_topics,
 )
 
@@ -36,3 +37,19 @@ def test_examiner_topic_finish_needs_full_series():
     assert finished.topic == EXAMINER_TOPIC
     assert finished.material_id == document_id
     assert finished.mastery == 67
+
+
+def test_pick_latest_keeps_newer_finish_and_distinct_keys():
+    material = uuid4()
+    older = TopicFinish(
+        material, "doc", EXAMINER_TOPIC, 67, datetime(2024, 5, 6, tzinfo=timezone.utc)
+    )
+    newer = TopicFinish(
+        material, "doc", EXAMINER_TOPIC, 100, datetime(2024, 5, 7, tzinfo=timezone.utc)
+    )
+    quiz = TopicFinish(
+        material, "doc", "Интегралы", 80, datetime(2024, 5, 8, tzinfo=timezone.utc)
+    )
+    picked = pick_latest_topics((older, newer, quiz))
+    by_name = {row.topic: row.mastery for row in picked}
+    assert by_name == {EXAMINER_TOPIC: 100, "Интегралы": 80}

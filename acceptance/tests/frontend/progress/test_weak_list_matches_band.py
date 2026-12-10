@@ -85,6 +85,15 @@ class TestWeakListMatchesBand(AbstractUiTest):
         assert "weak topic" in names
         assert "mid topic" in names
         assert "strong topic" in names
+        edges = quiz_screen.driver.find_elements(
+            By.CSS_SELECTOR, "[data-testid='prog-graph-edge']"
+        )
+        assert len(edges) >= 1
+        legend = quiz_screen.driver.find_element(By.CSS_SELECTOR, ".kg-legend").text
+        assert "≥70%" in legend
+        assert "40–69%" in legend
+        assert "<40%" in legend
+        assert "опора" not in legend.lower()
 
 
 def _is_weak_topic_row(test_id: str | None) -> bool:

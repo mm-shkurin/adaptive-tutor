@@ -25,3 +25,9 @@ class TestProgressPanelShowsStats(AbstractUiTest):
         assert quiz_screen.driver.find_elements(By.CSS_SELECTOR, "[data-testid='prog-topic-nodes']")
         assert quiz_screen.driver.find_elements(By.CSS_SELECTOR, "[data-testid='prog-weak-list']")
         assert quiz_screen.driver.find_elements(By.CSS_SELECTOR, "[data-testid='prog-activity']")
+        lead = quiz_screen.driver.find_element(By.CSS_SELECTOR, ".progress-lead").text
+        assert "чата" in lead and "викторин" in lead
+        page = quiz_screen.driver.find_element(By.CSS_SELECTOR, "[data-testid='progress']").text
+        assert "Пока нет тем по выбранным материалам." in page
+        assert "Нет тем ниже 70%." in page
+        assert "опора" not in page.lower()

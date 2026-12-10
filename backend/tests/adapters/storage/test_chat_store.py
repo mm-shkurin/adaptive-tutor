@@ -1,12 +1,34 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
 
 from adapters.storage.chat_store import PostgresChatStore
-from domain.chat.chat import Chat
+from domain.chat.chat import EXAMINER_SERIES, Chat
+from domain.chat.choice import Choice
 from domain.chat.source import Source
 from domain.document.document import Document
+from domain.presentation.progress_math import EXAMINER_TOPIC
+
+
+class _Clock:
+    def __init__(self, moment: datetime):
+        self.moment = moment
+
+    def now(self) -> datetime:
+        return self.moment
+
+    def advance(self, seconds: int) -> None:
+        self.moment += timedelta(seconds=seconds)
+
+
+def _complete_examiner(chat: Chat, picks: tuple[str, ...]) -> Chat:
+    choices = (Choice("c1", "a"), Choice("c2", "b"), Choice("c3", "c"), Choice("c4", "d"))
+    for index, pick in enumerate(picks):
+        chat, _ = chat.record_examiner_question(f"Q{index}", choices, "c1")
+        chat, _ = chat.record_examiner_grade(pick, 1)
+    assert len(picks) == EXAMINER_SERIES
+    return chat
 
 
 @pytest.mark.asyncio
@@ -74,3 +96,27 @@ async def test_should_return_person_send_times_for_progress(sessions, intake):
     sends = await store.person_send_times(owner_id)
     assert len(sends) == 1
     assert isinstance(sends[0], datetime)
+
+
+@pytest.mark.asyncio
+async def test_examiner_finishes_use_third_grade_timestamp(sessions, intake):
+    owner_id = uuid4()
+    document = Document.accepted("exam.pdf", 2048).ready(1, 1)
+    await intake.store(owner_id, document, b"pdf", str(uuid4()))
+    clock = _Clock(datetime(2024, 5, 6, 7, 0, 0, tzinfo=timezone.utc))
+    store = PostgresChatStore(sessions, clock)
+    first = Chat.bound_to(document)
+    await store.add(owner_id, first, clock.now())
+    await store.save(owner_id, _complete_examiner(first, ("c1", "c1", "c2")))
+    first_stamp = clock.now()
+    clock.advance(120)
+    second = Chat.bound_to(document)
+    await store.add(owner_id, second, clock.now())
+    await store.save(owner_id, _complete_examiner(second, ("c1", "c1", "c1")))
+    finishes = await store.examiner_topic_finishes(owner_id)
+    assert len(finishes) == 2
+    by_mastery = {row.mastery: row for row in finishes}
+    assert by_mastery[67].topic == EXAMINER_TOPIC
+    assert by_mastery[67].finished_at.replace(tzinfo=timezone.utc) == first_stamp
+    assert by_mastery[100].finished_at.replace(tzinfo=timezone.utc) == clock.now()
+    assert by_mastery[100].finished_at > by_mastery[67].finished_at

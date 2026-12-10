@@ -1,7 +1,4 @@
-function scoreClass(band) {
-  if (band === 'medium') return 'mid'
-  return 'bad'
-}
+import { weakScoreClass } from '../logic/weakScoreClass'
 
 export function WeakTopicsCard({ topics }) {
   return (
@@ -20,12 +17,12 @@ export function WeakTopicsCard({ topics }) {
             <div key={topic.id} className="weak-row" data-testid={`prog-weak-${topic.id}`}>
               <span className="weak-name">{topic.name}</span>
               <span
-                className={`weak-score ${scoreClass(topic.band)}`}
+                className={`weak-score ${weakScoreClass(topic.band)}`}
                 data-testid={`prog-weak-mastery-${topic.id}`}
               >
                 {topic.masteryLabel}
               </span>
-              <div className={`weak-bar ${scoreClass(topic.band)}`}>
+              <div className={`weak-bar ${weakScoreClass(topic.band)}`}>
                 <span style={{ width: topic.barWidth }} />
               </div>
             </div>

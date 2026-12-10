@@ -1,6 +1,7 @@
 # Story 9: Прогресс как в мокапе — Progress
 
-AFK started 2026-12-10 ~21:53 (+06). Branch `features/progress-as-mockup`. Docker off — no live poke.
+AFK started 2026-12-10 ~22:21 (+06). Branch `features/progress-as-mockup`.
+Blockers parked: `afk-blockers.md` (merge / optional skeptic / hazard / live Docker poke).
 
 ## Spec
 
@@ -8,7 +9,7 @@ AFK started 2026-12-10 ~21:53 (+06). Branch `features/progress-as-mockup`. Docke
 - [x] story (`09_ProgressAsInMockup.md` + Notes)
 - [x] api-spec (`endpoints.md` + `progress.yaml` weak threshold)
 - [x] test-spec (Tier 1 below; provisional tiers)
-- [ ] hazard-scan formal — parked optional
+- [ ] hazard-scan formal — parked optional → `afk-blockers.md`
 - [x] spec-skeptic 2026-12-10 — block folded: interview+story align on «Экзаменатор»; guest/partial/formula in AC
 
 ## Tier 1 — Backend
@@ -29,12 +30,22 @@ AFK started 2026-12-10 ~21:53 (+06). Branch `features/progress-as-mockup`. Docke
 - [x] commit / refactor
 - [x] weak list band colors (mid vs bad) + empty copy &lt;70%
 
-## AFK note 2026-12-10 ~22:00
+## AFK queue (AC gaps) — 2026-12-10 ~22:21
 
-Tier 1 closed; merged to `dev`; skeptic fold landed.
+- [x] Postgres examiner `finished_at` = 3rd grade line stamp (not read-time `_now()`)
+- [x] Newer finished examiner series replaces prior on same material (API + storage)
+- [x] Activity emits examiner only after finished series; omit when incomplete
+- [x] Quiz topic + «Экзаменатор» coexist on same material
+- [x] Ordinary chat does not change mastery
+- [x] `pick_latest` unit coverage
+- [x] CountingChatStore delegates `examiner_topic_finishes` (AcceptanceServer)
+- [x] Selenium: lead + empty copy + graph edges + legend without «опора»
+- [x] Vitest: bandFill medium/weak + weakScoreClass + empty view
+- [ ] commit behavior + this progress
+- [ ] refactor (if anything left)
 
 ## Human later
 
-- [ ] Merge `features/progress-as-mockup` → `dev`
+- [ ] Merge `features/progress-as-mockup` → `dev` → `afk-blockers.md`
 - [ ] Optional `/spec-skeptic 9 spec`
 - [ ] Selenium progress against live stack when Docker is on

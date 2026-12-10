@@ -13,3 +13,10 @@ And the legend has no «опора» band
 
 Given the progress page ready state  
 Then the lead text says answers from chat and quizzes feed the topic map
+
+### 1.3 Empty progress copy — Tier 1
+
+Given a signed-in person with no topics  
+When the progress screen renders  
+Then empty topic and weak copy are shown  
+And the legend has no «опора» band

@@ -92,4 +92,19 @@ describe('progressView', () => {
     expect(view.activity[0].warn).toBe(true)
     expect(view.activity[1].warn).toBe(false)
   })
+
+  it('keeps empty topic and weak lists empty for a blank progress body', () => {
+    const view = progressView(
+      progressBody({
+        average_mastery: 0,
+        weak_topic_count: 0,
+        topics: [],
+        weak_topics: [],
+        activity: [],
+        materials: [],
+      }),
+    )
+    expect(view.topicNodes).toEqual([])
+    expect(view.weakTopics).toEqual([])
+  })
 })

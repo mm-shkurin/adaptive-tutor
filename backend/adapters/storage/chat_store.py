@@ -8,7 +8,7 @@ from sqlalchemy.orm import selectinload
 
 from adapters.persistence.tables import ChatLineRow, ChatRow, DocumentRow
 from adapters.storage.chat_store_attempts import ChatStoreAttempts
-from domain.chat.chat import Chat
+from domain.chat.chat import EXAMINER_SERIES, Chat
 from domain.document.document import DELETED_SOURCE_NAME
 from domain.presentation.progress_math import TopicFinish, examiner_topic_finish
 from usecase.chat.errors import ChatNotFound, StoreUnavailable
@@ -138,14 +138,36 @@ class PostgresChatStore(ChatStoreAttempts):
         return await self._run(work)
 
     async def examiner_topic_finishes(self, owner_id: UUID) -> tuple[TopicFinish, ...]:
-        chats = await self.list_for(owner_id)
-        finishes: list[TopicFinish] = []
-        for chat in chats:
-            finished_at = self._now()
-            finish = examiner_topic_finish(chat, finished_at)
-            if finish is not None:
-                finishes.append(finish)
-        return tuple(finishes)
+        async def work(session):
+            rows = (
+                await session.execute(
+                    select(ChatRow, DocumentRow.name)
+                    .outerjoin(DocumentRow, DocumentRow.id == ChatRow.document_id)
+                    .where(ChatRow.owner_id == owner_id)
+                    .options(selectinload(ChatRow.lines))
+                )
+            ).all()
+            finishes: list[TopicFinish] = []
+            for chat_row, name in rows:
+                finished_at = self._series_finished_at(chat_row)
+                if finished_at is None:
+                    continue
+                finish = examiner_topic_finish(self._chat(chat_row, name), finished_at)
+                if finish is not None:
+                    finishes.append(finish)
+            return tuple(finishes)
+
+        return await self._run(work)
+
+    def _series_finished_at(self, chat_row: ChatRow) -> datetime | None:
+        grades = [
+            line
+            for line in chat_row.lines
+            if line.role == "tutor" and line.kind == "grade"
+        ]
+        if len(grades) < EXAMINER_SERIES:
+            return None
+        return grades[EXAMINER_SERIES - 1].created_at
 
     async def _run(self, work):
         try:

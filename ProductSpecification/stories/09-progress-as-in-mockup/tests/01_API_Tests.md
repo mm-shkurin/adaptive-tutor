@@ -31,4 +31,24 @@ Then status is 404 and body is `progress_not_found`
 
 Given a chat with fewer than 3 examiner grades  
 When GET `/api/v1/progress`  
-Then no topic named `Экзаменатор` is present
+Then no topic named `Экзаменатор` is present  
+And activity has no `examiner` kind
+
+### 1.6 Newer examiner series replaces prior — Tier 1
+
+Given two finished examiner series on the same material, the second newer  
+When GET `/api/v1/progress`  
+Then exactly one topic named `Экзаменатор` remains  
+And its mastery matches the newer series
+
+### 1.7 Quiz topic and Экзаменатор coexist — Tier 1
+
+Given a finished quiz topic and a finished examiner series on the same material  
+When GET `/api/v1/progress`  
+Then both topic names appear
+
+### 1.8 Ordinary chat leaves mastery unchanged — Tier 1
+
+Given topics from a finished quiz  
+When the person sends ordinary professor chat messages  
+Then topics and average_mastery are unchanged

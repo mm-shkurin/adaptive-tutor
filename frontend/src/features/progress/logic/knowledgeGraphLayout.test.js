@@ -16,6 +16,8 @@ describe('knowledgeGraphLayout', () => {
       [0, 2],
     ])
     expect(bandFill('mastered')).toBe('#2a9b6a')
+    expect(bandFill('medium')).toBe('#c9852a')
+    expect(bandFill('weak')).toBe('#ef4444')
   })
 
   it('returns no edges for a single node', () => {

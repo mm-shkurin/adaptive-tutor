@@ -66,6 +66,9 @@ class CountingChatStore:
     async def person_send_times(self, owner_id: UUID) -> tuple[datetime, ...]:
         return await self._inner.person_send_times(owner_id)
 
+    async def examiner_topic_finishes(self, owner_id: UUID):
+        return await self._inner.examiner_topic_finishes(owner_id)
+
     def arm_thread_interleave(self, latch) -> None:
         self._inner.arm_thread_interleave(latch)
 

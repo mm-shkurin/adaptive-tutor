@@ -103,22 +103,93 @@ def _examiner_grade(bundle, token, chat_id, choice_id, key):
     )
 
 
+def _finish_examiner(bundle, token, chat_id, choices, prefix):
+    for index, choice in enumerate(choices):
+        started = _examiner_start(bundle, token, chat_id, f"{prefix}-start-{index}")
+        assert started.status_code == 200
+        graded = _examiner_grade(bundle, token, chat_id, choice, f"{prefix}-grade-{index}")
+        assert graded.status_code == 200
+
+
 def test_examiner_series_feeds_progress_topic():
     bundle = build()
     token, owner = ada(bundle)
     document = ready_pdf(bundle, owner, "exam.pdf")
     chat_id = open_chat(bundle, token, str(document.id)).json()["id"]
-    choices = ("c1", "c1", "c2")
-    for index, choice in enumerate(choices):
-        started = _examiner_start(bundle, token, chat_id, f"ex-start-{index}")
-        assert started.status_code == 200
-        graded = _examiner_grade(bundle, token, chat_id, choice, f"ex-grade-{index}")
-        assert graded.status_code == 200
+    _finish_examiner(bundle, token, chat_id, ("c1", "c1", "c2"), "ex")
     body = read(bundle, token).json()
     examiner = next(row for row in body["topics"] if row["name"] == "Экзаменатор")
     assert examiner["mastery"] == 67
     assert examiner["material_id"] == str(document.id)
     assert any(row["name"] == "Экзаменатор" for row in body["weak_topics"])
+    assert any(row["kind"] == "examiner" for row in body["activity"])
+
+
+def test_incomplete_examiner_series_omits_examiner_activity():
+    bundle = build()
+    token, owner = ada(bundle)
+    document = ready_pdf(bundle, owner, "half-act.pdf")
+    chat_id = open_chat(bundle, token, str(document.id)).json()["id"]
+    started = _examiner_start(bundle, token, chat_id, "half-act-start")
+    assert started.status_code == 200
+    graded = _examiner_grade(bundle, token, chat_id, "c1", "half-act-grade")
+    assert graded.status_code == 200
+    body = read(bundle, token).json()
+    assert all(row["kind"] != "examiner" for row in body["activity"])
+
+
+def _create_chat(bundle, token, document_id):
+    return bundle.client.post(
+        "/api/v1/chats",
+        headers=bearer(token),
+        json={"document_id": str(document_id)},
+    )
+
+
+def test_newer_examiner_series_replaces_prior_on_same_material():
+    bundle = build()
+    token, owner = ada(bundle)
+    document = ready_pdf(bundle, owner, "replace.pdf")
+    first = _create_chat(bundle, token, document.id)
+    assert first.status_code == 201
+    _finish_examiner(bundle, token, first.json()["id"], ("c1", "c1", "c2"), "first")
+    assert next(row["mastery"] for row in read(bundle, token).json()["topics"] if row["name"] == "Экзаменатор") == 67
+    bundle.clock.advance(60)
+    second = _create_chat(bundle, token, document.id)
+    assert second.status_code == 201
+    assert second.json()["id"] != first.json()["id"]
+    _finish_examiner(bundle, token, second.json()["id"], ("c1", "c1", "c1"), "second")
+    body = read(bundle, token).json()
+    examiners = [row for row in body["topics"] if row["name"] == "Экзаменатор"]
+    assert len(examiners) == 1
+    assert examiners[0]["mastery"] == 100
+    assert examiners[0]["material_id"] == str(document.id)
+
+
+def test_quiz_topic_and_examiner_coexist_on_same_material():
+    bundle = build()
+    token, owner = ada(bundle)
+    document = ready_pdf(bundle, owner, "both.pdf")
+    finish_named(bundle, token, document.id, "Интегралы", 5, 4)
+    chat_id = open_chat(bundle, token, str(document.id)).json()["id"]
+    _finish_examiner(bundle, token, chat_id, ("c1", "c1", "c2"), "coexist")
+    names = {row["name"] for row in read(bundle, token).json()["topics"]}
+    assert names == {"Интегралы", "Экзаменатор"}
+
+
+def test_ordinary_chat_does_not_change_mastery():
+    bundle = build()
+    token, owner = ada(bundle)
+    document = ready_pdf(bundle, owner, "chat-only.pdf")
+    finish_named(bundle, token, document.id, "Матрицы", 5, 4)
+    before = read(bundle, token).json()
+    chat_id = open_chat(bundle, token, str(document.id)).json()["id"]
+    send_chat(bundle, token, chat_id, "просто вопрос")
+    send_chat(bundle, token, chat_id, "ещё вопрос")
+    after = read(bundle, token).json()
+    assert after["topics"] == before["topics"]
+    assert after["average_mastery"] == before["average_mastery"]
+    assert after["weak_topic_count"] == before["weak_topic_count"]
 
 
 def test_progress_sessions_count_distinct_days():
