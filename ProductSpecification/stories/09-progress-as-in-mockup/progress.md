@@ -41,8 +41,8 @@ Blockers parked: `afk-blockers.md` (merge / optional skeptic / hazard / live Doc
 - [x] CountingChatStore delegates `examiner_topic_finishes` (AcceptanceServer)
 - [x] Selenium: lead + empty copy + graph edges + legend without «опора»
 - [x] Vitest: bandFill medium/weak + weakScoreClass + empty view
-- [ ] commit behavior + this progress
-- [ ] refactor (if anything left)
+- [x] commit behavior + this progress
+- [x] refactor — extract `tests/examiner_flow.py`
 
 ## Human later
 
