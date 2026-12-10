@@ -9,7 +9,7 @@ AFK started 2026-12-10 ~21:53 (+06). Branch `features/progress-as-mockup`. Docke
 - [x] api-spec (`endpoints.md` + `progress.yaml` weak threshold)
 - [x] test-spec (Tier 1 below; provisional tiers)
 - [ ] hazard-scan formal — parked optional
-- [ ] spec-skeptic — parked optional
+- [x] spec-skeptic 2026-12-10 — block folded: interview+story align on «Экзаменатор»; guest/partial/formula in AC
 
 ## Tier 1 — Backend
 

@@ -47,6 +47,26 @@ def test_progress_foreign_material_filter():
     assert response.json() == PROGRESS_MISSING
 
 
+def test_progress_guest_is_absent():
+    bundle = build()
+    response = bundle.client.get("/api/v1/progress")
+    assert response.status_code == 404
+    assert response.json() == PROGRESS_MISSING
+
+
+def test_incomplete_examiner_series_skips_examiner_topic():
+    bundle = build()
+    token, owner = ada(bundle)
+    document = ready_pdf(bundle, owner, "half.pdf")
+    chat_id = open_chat(bundle, token, str(document.id)).json()["id"]
+    started = _examiner_start(bundle, token, chat_id, "half-start")
+    assert started.status_code == 200
+    graded = _examiner_grade(bundle, token, chat_id, "c1", "half-grade")
+    assert graded.status_code == 200
+    body = read(bundle, token).json()
+    assert all(row["name"] != "Экзаменатор" for row in body["topics"])
+
+
 def test_progress_weak_topics_and_count():
     bundle = build()
     token, owner = ada(bundle)
